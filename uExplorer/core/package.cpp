@@ -157,7 +157,7 @@ Node Decoder::expression(int depth){
 std::vector<Node> Decoder::script(int size){if(size<0||size_t(size)>p.data.size()*4)bad("Invalid script memory size");std::vector<Node> nodes;while(pc<size)nodes.push_back(expression());if(pc!=size)bad("Script memory-size mismatch");return nodes;}
 StructInfo Package::structure(int id,bool isClass,bool isState) const {
     auto r=reader(id);if(!isClass&&name(r.index())!="None")bad("Tagged struct properties unsupported");
-    StructInfo s;for(int& f:s.fields){f=r.index();ref(f);}s.friendly=name(r.index());ref(r.index());r.skip(8);s.size=r.i32();Decoder d{*this,r};s.nodes=d.script(s.size);
+    StructInfo s;for(int& f:s.fields){f=r.index();ref(f);}s.friendly=name(r.index());if(version>=120)ref(r.index());r.skip(8);s.size=r.i32();Decoder d{*this,r};s.nodes=d.script(s.size);
     if(isState||isClass){s.probe=r.u64();s.ignore=r.u64();s.labelOffset=r.u16();s.stateFlags=r.u32();}
     if(isClass)s.classFlags=r.u32();s.tail=r.pos;return s;
 }

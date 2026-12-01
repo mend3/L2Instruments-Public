@@ -89,6 +89,12 @@ int main(int argc,char** argv){
         p.data[p.entry(8).offset+12]=6;
         result=ctx.decompile(2,true);
         check(result["status"]=="partial"&&result["issues"].dump().find("Cyclic struct declaration")!=std::string::npos,result.dump());
+        // Version 118 struct headers carry no CppText reference; later versions do.
+        add("Legacy",-4,2,ue::Bytes(18,0));int legacy=int(p.exports.size());
+        bool shortRejected=false;try{p.structure(legacy);}catch(const std::exception&){shortRejected=true;}
+        check(shortRejected,"Struct header without CppText accepted at 133/40");
+        p.version=118;p.licensee=0;auto legacyStruct=p.structure(legacy);
+        check(legacyStruct.size==0&&legacyStruct.nodes.empty(),"118 struct header misread");
         std::filesystem::remove(argv[1]);std::cout<<"Within/native metadata, pointer preservation and cast checks passed\n";return 0;
     }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
 }
